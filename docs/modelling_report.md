@@ -22,3 +22,25 @@ population and may include repeat customers.
 | Large baskets | 270 | 5.12222 | 740.0037 | 510.99259 | 12.77778 |
 | New customers | 366 | 2.22131 | 325.94809 | 60.98634 | 11.40741 |
 
+## Stratified split and logistic baseline
+
+| refund_requested | train | test |
+| --- | --- | --- |
+| 0 | 2858 | 715 |
+| 1 | 342 | 85 |
+
+Always predicting no refund gives 89.375% accuracy on the holdout.
+The majority class dominates accuracy. This rule misses every requested refund.
+
+The encoder and scaler fit within each training fold. The model uses completed
+delivery times, so it applies after delivery. At a probability cutoff of 0.5
+the test results are
+
+| index | predicted 0 | predicted 1 |
+| --- | --- | --- |
+| actual 0 | 713 | 2 |
+| actual 1 | 66 | 19 |
+
+| Precision | Recall | F1 | ROC AUC | Train AUC | Five-fold AUC mean | AUC SD | Train minus CV |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0.90476 | 0.22353 | 0.35849 | 0.78415 | 0.79171 | 0.75768 | 0.02307 | 0.03403 |

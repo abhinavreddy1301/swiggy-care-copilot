@@ -25,6 +25,7 @@ To regenerate the committed synthetic data and reports from the root run
 
     python src/generate_data.py
     python -m src.prepare
+    python -m src.train
 
 ## Repository layout
 
@@ -40,3 +41,8 @@ To regenerate the committed synthetic data and reports from the root run
 ## Versions used
 
 Python 3.12.14, NumPy 2.3.5 and pandas 2.2.3.
+
+The modelling step uses scikit-learn 1.8.0 and joblib 1.5.3. It regenerates
+customer_segments.csv, orders_model.csv, models/segmenter.pkl and
+docs/modelling_report.md. The logistic regression is an evaluation baseline.
+Ensemble comparison, model selection and serving are pending.
