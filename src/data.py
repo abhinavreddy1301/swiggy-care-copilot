@@ -27,7 +27,7 @@ def outliers(values):
 
 
 def clean_orders(df, date_format="%Y-%m-%d"):
-    orders = df.drop_duplicates(ignore_index=True)
+    orders = df.drop_duplicates(ignore_index=True).copy()
     if orders.order_id.duplicated().any():
         raise ValueError("Conflicting rows for the same order_id")
     orders["order_date"] = pd.to_datetime(orders.order_date, format=date_format)
