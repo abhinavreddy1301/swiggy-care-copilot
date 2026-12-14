@@ -44,5 +44,30 @@ Python 3.12.14, NumPy 2.3.5 and pandas 2.2.3.
 
 The modelling step uses scikit-learn 1.8.0 and joblib 1.5.3. It regenerates
 customer_segments.csv, orders_model.csv, models/segmenter.pkl and
-docs/modelling_report.md. The logistic regression is an evaluation baseline.
-Ensemble comparison, model selection and serving are pending.
+docs/modelling_report.md, both risk models and models/model_registry.md.
+The pinned xgboost-cpu package targets Linux. Run tests after regenerating
+artifacts if working from source alone.
+
+## Refund risk
+
+The best untuned model is logistic regression (v1). Tuned XGBoost (v2)
+achieved mean five-fold training ROC AUC 0.77687 and test ROC AUC 0.79390.
+At threshold 0.20, precision was 38.24%, recall 45.88% and F1 0.41711.
+This cutoff minimizes estimated cost among four choices on the same test
+set, so confirm the result on new data. Review the city-tier gaps in the
+modelling report before using flags for outreach. Never use them to deny
+refunds. The model requires completed delivery times and a known customer.
+
+```python
+import pandas as pd
+from src.predict import predict_one, predict_batch
+
+source = "data/processed/orders_clean.csv"
+order = pd.read_csv(source).drop(columns="refund_requested").iloc[0].to_dict()
+print(predict_one(order))
+probabilities = predict_batch(source, "risk_predictions.csv")
+```
+
+Cleaned dates use YYYY-MM-DD. Unknown customer IDs raise ValueError.
+Restart prediction processes after training to reload cached models and segments.
+After retraining on new data, check RISK_THRESHOLD against the new cost table.
