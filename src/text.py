@@ -35,7 +35,8 @@ def tfidf_manual(corpus, doc_index, term):
 @lru_cache(maxsize=1)
 def _encoder():
     from transformers import AutoModel, AutoTokenizer
-    source = os.getenv("MINILM_PATH", "sentence-transformers/all-MiniLM-L6-v2")
+    local = MODELS.parent / ".cache/minilm"
+    source = os.getenv("MINILM_PATH") or (local if local.exists() else "sentence-transformers/all-MiniLM-L6-v2")
     return AutoTokenizer.from_pretrained(source), AutoModel.from_pretrained(source).eval()
 
 
@@ -61,3 +62,30 @@ def embed(texts):
 def network():
     from torch import nn
     return nn.Sequential(nn.Linear(384, 64), nn.ReLU(), nn.Dropout(.2), nn.Linear(64, 6))
+
+
+@lru_cache(maxsize=1)
+def _router():
+    import json
+    config = json.loads((MODELS / "router.json").read_text())
+    if config["selected"] == "TF-IDF":
+        return config, joblib.load(MODELS / "ticket_tfidf_v1.pkl")
+    import torch
+    model = network()
+    model.load_state_dict(torch.load(MODELS / "ticket_mlp_v1.pt", weights_only=True))
+    return config, model.eval()
+
+
+def classify_ticket(text):
+    if not isinstance(text, str) or not clean_text(text):
+        raise ValueError("Ticket needs readable text")
+    config, model = _router()
+    if config["selected"] == "TF-IDF":
+        probs = model.predict_proba([text])[0]
+    else:
+        import torch
+        with torch.inference_mode():
+            vector = torch.from_numpy(embed([" ".join(clean_text(text))]))
+            probs = model(vector).softmax(1)[0].numpy()
+    idx = int(probs.argmax())
+    return config["labels"][idx], float(probs[idx])
