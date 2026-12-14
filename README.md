@@ -17,7 +17,7 @@ From the repository root on Linux or macOS run
 
 ## How to reproduce
 
-Run the isolated fixture tests at any time after setup.
+Run the tests after setup with the committed artifacts or after rebuilding them.
 
     python -W error -m unittest discover -s tests -v
 
@@ -26,6 +26,7 @@ To regenerate the committed synthetic data and reports from the root run
     python src/generate_data.py
     python -m src.prepare
     python -m src.train
+    python -m src.train_text
 
 ## Repository layout
 
@@ -71,3 +72,19 @@ probabilities = predict_batch(source, "risk_predictions.csv")
 Cleaned dates use YYYY-MM-DD. Unknown customer IDs raise ValueError.
 Restart prediction processes after training to reload cached models and segments.
 After retraining on new data, check RISK_THRESHOLD against the new cost table.
+
+## Ticket routing
+
+The first training or inference run downloads the public sentence-transformers/all-MiniLM-L6-v2
+encoder unless cached. For offline use set MINILM_PATH to an existing local
+snapshot or put its config, tokenizer files and model.safetensors under
+.cache/minilm. The encoder is excluded from Git. Use OMP_NUM_THREADS=2 for
+the CPU training configuration used here.
+
+    python -c 'from src.text import classify_ticket; print(classify_ticket("my order has not arrived and it is late"))'
+
+The selected MiniLM network reached 0.98333 macro-F1 versus 0.95005 for
+TF-IDF on the same synthetic holdout. See docs/text_report.md for confusion
+matrices and mixed complaints. Confidence is the largest class probability
+and has not been independently calibrated. The saved models share the label
+order in models/router.json. Restart processes after retraining.
