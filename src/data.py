@@ -26,7 +26,7 @@ def outliers(values):
     return (values < low - margin) | (values > high + margin)
 
 
-def clean_orders(df, date_format="%Y-%m-%d"):
+def clean_orders(df, date_format="%d-%m-%Y"):
     orders = df.drop_duplicates(ignore_index=True).copy()
     if orders.order_id.duplicated().any():
         raise ValueError("Conflicting rows for the same order_id")

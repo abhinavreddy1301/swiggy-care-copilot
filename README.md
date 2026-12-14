@@ -3,8 +3,9 @@
 ## Overview
 
 Local Python project for synthetic order refund risk, ticket routing and policy assistance.
-The first milestone implements order preparation and report generation. The original
-generator is pending. No project dataset, trained models or API are included yet.
+The supplied generator produced 4,080 orders, 900 tickets (150 per category)
+and 12 policies. Removing 80 exact duplicates leaves 4,000 orders for 1,048
+customers, including 427 refund requests (10.675%). Raw dates use DD-MM-YYYY.
 
 ## Setup
 
@@ -20,17 +21,10 @@ Run the isolated fixture tests at any time after setup.
 
     python -W error -m unittest discover -s tests -v
 
-Once the supplied generator is available, place it unchanged at src/generate_data.py.
-Run the following from the repository root.
+To regenerate the committed synthetic data and reports from the root run
 
     python src/generate_data.py
     python -m src.prepare
-
-Confirm the generator uses membership_level and YYYY-MM-DD dates.
-For timestamps use python -m src.prepare --date-format '%Y-%m-%d %H:%M:%S'.
-Check the printed counts against the brief's reference of 4,080 raw orders,
-4,000 clean orders and 900 tickets. Inspect policies.md for 12 sections.
-These are reference counts only.
 
 ## Repository layout
 

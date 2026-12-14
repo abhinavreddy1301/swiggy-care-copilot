@@ -33,11 +33,12 @@ def eda(df):
                 table(correlations.to_frame("r"))]
     for col in ["city_tier", "payment_mode", "weather"]:
         rates = df.groupby(col).refund_requested.agg(["size", "mean"])
+        rates["refund_percent"] = 100 * rates.pop("mean")
         sections.extend([f"## Refund rate by {col}", table(rates)])
     return "\n\n".join(sections)
 
 
-def prepare(root=Path("."), date_format="%Y-%m-%d"):
+def prepare(root=Path("."), date_format="%d-%m-%Y"):
     raw = root / "data/raw"
     orders = read_orders(raw / "orders.csv")
     tickets = read_tickets(raw / "tickets.csv")
@@ -66,6 +67,10 @@ After removing exact duplicates, medians resist extremes in restaurant ratings
 We retain {clean.is_high_value_order.sum()} orders outside the 1.5 × IQR fences.
 Unusual INR amounts may represent legitimate orders relevant to refund risk.
 
+Distance bands in km are [0, 3], (3, 7] and (7, infinity).
+Alphabetical encoding would rank Gold below Silver. The explicit codes Basic 0,
+Silver 1 and Gold 2 preserve the actual progression of benefits.
+
 The brief uses all rows for cleaning and planned segmentation. This simplification
 can leak test distribution information. In production fit these statistics and
 scalers on training rows only. No scaling occurs here.
@@ -84,7 +89,7 @@ scalers on training rows only. No scaling occurs here.
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--date-format", default="%Y-%m-%d")
+    parser.add_argument("--date-format", default="%d-%m-%Y")
     args = parser.parse_args()
     try:
         prepare(date_format=args.date_format)
